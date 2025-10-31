@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>🏐 Vôlei Capenga Deluxe 🏆 (v26.1)</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary:#007bff; --success:#28a745; --info:#17a2b8;
+  --warn:#ff8800; --danger:#d9534f;
+  --text:#002b55; --bg:#f8fbff; --card:#ffffff; --muted:#6b7a90;
+}
+*{box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  font-family:'Poppins',sans-serif;
+  margin:0;background:linear-gradient(180deg,#f2fbff,#ffffff);
+  color:var(--text);line-height:1.35;
+}
+.container{max-width:980px;margin:12px auto;padding:12px;background:var(--card);border-radius:12px;box-shadow:0 10px 30px rgba(6,30,60,0.06);}
+h1{margin:0 0 12px;padding:12px;text-align:center;background:linear-gradient(90deg,#0066cc,#0099ff);color:#fff;border-radius:10px;font-size:1.4rem;}
+h2{color:#064f8c;margin:14px 0 8px;font-size:1rem;}
+.small{font-size:0.85rem;color:var(--muted);}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.row{display:flex;flex-direction:column;gap:12px;}
+.panel{background:var(--bg);padding:10px;border-radius:10px;border:1px solid #e6f4ff;}
+.player-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;}
+.player-item{background:#fff;border-radius:8px;padding:8px;border:1px solid #e8f6ff;position:relative;font-size:0.95rem;}
+.player-item button.delete-btn{position:absolute;top:8px;right:8px;background:var(--danger);color:#fff;border:none;border-radius:6px;padding:4px 6px;cursor:pointer;font-size:0.8rem;}
+.teamCard{background:#fff;border-radius:8px;border:1px solid #e9f5ff;padding:8px;margin-bottom:8px;}
+.reserveCard{background:#fffaf0;border-radius:8px;border:1px solid #ffe6b8;padding:8px;margin-bottom:8px;}
+.match-round{border-radius:8px;padding:10px;margin-bottom:10px;}
+#firstLegContainer .match-round{background:#e8f4ff;border:1px solid #cde7ff;}
+#secondLegContainer .match-round{background:#fff3e6;border:1px solid #ffd9a6;}
+#firstLegContainer .match-round h4{color:#0057b8;margin-top:0;margin-bottom:6px;font-weight:600;}
+#secondLegContainer .match-round h4{color:#cc6600;margin-top:0;margin-bottom:6px;font-weight:600;}
+.match-card{display:flex;align-items:center;justify-content:center;gap:8px;padding:6px;border-radius:6px;background:#fff;border:1px solid #e6f4ff;cursor:pointer;margin:6px 0;}
+.match-card span{padding:2px 6px;border-radius:4px;display:inline-block;}
+.match-card .winner{background:var(--success);color:#fff;font-weight:700;}
+.stats-table{width:100%;border-collapse:collapse;margin-top:8px;font-size:0.95rem;}
+.stats-table th,.stats-table td{border:1px solid #e6f5ff;padding:8px;text-align:center;}
+.stats-table th{background:#f0fbff;color:#045;}
+button{background:var(--primary);color:#fff;border:none;padding:10px 12px;border-radius:8px;font-weight:700;cursor:pointer;min-height:40px;}
+button:hover{opacity:0.95;transform:translateY(-1px);}
+.btn-clear{background:var(--danger);} .btn-sort{background:var(--primary);} .btn-generate{background:var(--success);} .btn-calc{background:var(--warn);} .btn-info{background:var(--info);}
+.canvas-row{display:flex;justify-content:center;margin-top:10px;}
+#rankingCanvas{width:100%;height:auto;border-radius:8px;border:1px solid #e6f4ff;}
+#tieBreaker{margin-top:12px;padding:10px;border-radius:10px;background:#fff8e0;border:1px dashed #ffd08a;}
+@media(min-width:900px){.row{flex-direction:row;}.col{flex:1;}.side-col{width:360px;flex:0 0 360px;}.player-grid{grid-template-columns:1fr 1fr;}h1{font-size:1.6rem;}}
+@media(max-width:420px){button{padding:12px 10px;font-size:0.95rem;}.player-grid{grid-template-columns:1fr;}.side-col{width:100%;}h1{font-size:1.25rem;}}
+</style>
+</head>
+<body>
+<div class="container" role="main" aria-label="Vôlei Capenga Deluxe">
+  <h1>🏐 Vôlei Capenga Deluxe v26.1.1 🏆</h1>
+
+  <div class="row" style="gap:14px;">
+    <div class="col panel" aria-label="Painel de jogadores">
+      <h2>Jogadores</h2>
+      <div id="playerList" class="small"></div>
+
+      <div style="margin-top:10px;">
+        <h3 class="small">Adicionar Jogador</h3>
+        <label class="small" for="newPlayerName">Nome</label>
+        <input id="newPlayerName" type="text" placeholder="Ex: João" aria-label="Nome do jogador" style="width:100%;padding:8px;border-radius:6px;border:1px solid #dbefff;margin-bottom:6px;">
+        <label class="small" for="newPlayerStrength">Força (1 a 5)</label>
+        <input id="newPlayerStrength" type="number" min="1" max="5" placeholder="3" aria-label="Força do jogador" style="width:100%;padding:8px;border-radius:6px;border:1px solid #dbefff;margin-bottom:8px;">
+        <div class="controls">
+          <button id="btnAddPlayer" class="btn-sort" aria-label="Adicionar jogador">🔵 Adicionar</button>
+          <button id="btnClearPlayers" class="btn-clear" aria-label="Restaurar jogadores padrão">🧹 Restaurar padrão</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col panel" aria-label="Painel de configurações">
+      <h2>Configurações</h2>
+      <p class="small">Times fixos de <b>4</b>. Regras: ≤1 × 1⭐ / ≤1 × 5⭐ por time · diferença máxima ≤ <b>2</b> pontos.</p>
+      <label class="small" style="display:flex;align-items:center;gap:8px;"><input id="inputDoubleRound" type="checkbox" aria-label="Gerar ida e volta"> Gerar ida e volta (dupla)</label>
+
+      <div style="margin-top:10px;" class="controls">
+        <button id="btnSortTeams" class="btn-sort" aria-label="Sortear times balanceados">🔄 Sortear Times</button>
+        <button id="btnGenerateMatches" class="btn-generate" aria-label="Gerar partidas">🎲 Gerar Partidas</button>
+      </div>
+
+      <div style="margin-top:8px;" class="controls">
+        <button id="btnClearMatches" class="btn-clear" aria-label="Limpar partidas">🧾 Limpar Partidas</button>
+        <button id="btnResetTeams" class="btn-clear" aria-label="Resetar sorteio de times">♻️ Resetar Sorteio</button>
+      </div>
+
+      <div style="margin-top:12px;">
+        <h2>Times Sorteados</h2>
+        <div id="teamsContainer"></div>
+        <h2 style="margin-top:8px;">Reservas</h2>
+        <div id="reserveContainer"></div>
+      </div>
+    </div>
+  </div>
+
+  <h2 style="margin-top:16px;">Partidas</h2>
+  <div class="matches-area panel" style="padding:10px;">
+    <div class="matches-section" id="firstLegSection"><h3 class="small">🏠 Jogos de Ida</h3><div id="firstLegContainer"></div></div>
+    <hr style="margin:10px 0;border:1px dashed #e6f4ff;">
+    <div class="matches-section" id="secondLegSection"><h3 class="small">🚗 Jogos de Volta</h3><div id="secondLegContainer"></div></div>
+  </div>
+
+  <h2 style="margin-top:12px;">Ranking</h2>
+  <div class="controls" style="margin-bottom:8px;">
+    <button id="btnCalculate" class="btn-calc" aria-label="Calcular ranking">🧮 Calcular Ranking</button>
+    <button id="btnSaveImage" class="btn-info" aria-label="Salvar ranking em PNG">🏆 Salvar Ranking (PNG)</button>
+    <button id="btnSaveStats" class="btn-info" aria-label="Salvar estatísticas em CSV" style="background:#17a2b8;">💾 Salvar Estatísticas (CSV)</button>
+  </div>
+
+  <div class="canvas-row"><canvas id="rankingCanvas" width="980" height="420"></canvas></div>
+  <div id="statsContainer"></div>
+  <div id="tieBreaker"></div>
+</div>
+
+<script>
+/* =========================
+   Vôlei Capenga Deluxe v26.1
+   - completo: times balanceados + round-robin + heurística
+   ========================= */
+
+/* ---------- dados iniciais ---------- */
+const funnyVoleiNames = ["Saque Reverso","Bloqueio Cego","Manchete Molenga","Rede Furada","Ataque Fantasma","Levantada Torta","Toque Invisível","Cortada 45°","Pé na Rede","Erro de Saque"];
+const defaultPlayers = [
+  {name:"Bruno",strength:5},{name:"Enzo",strength:5},{name:"Léo",strength:4},{name:"Keive",strength:4},
+  {name:"Márcio",strength:4},{name:"Hiza",strength:4},{name:"Iann",strength:4},{name:"Weligton",strength:3},
+  {name:"Esdras",strength:3},{name:"Ítalo",strength:3},{name:"Erick",strength:3},{name:"João",strength:3},
+  {name:"Rebeca",strength:2},{name:"Raquel",strength:2},{name:"Sátilo",strength:2},{name:"Bia",strength:2},
+  {name:"Lucas",strength:2},{name:"Dan",strength:2},{name:"Gleicy",strength:1},{name:"Leticia",strength:1}
+];
+
+let players = [...defaultPlayers];
+let currentTeams = [];
+let reserves = [];
+let teamNames = [];
+let teamStrengths = [];
+let roundsFirstLeg = [], roundsSecondLeg = [];
+let stats = [];
+
+const canvas = document.getElementById("rankingCanvas");
+const ctx = canvas.getContext("2d");
+
+/* ---------- utilitários ---------- */
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function toCSV(rows){ if(!rows || !rows.length) return ""; const keys = Object.keys(rows[0]); const header = keys.join(","); const lines = rows.map(r => keys.map(k=>`"${String(r[k]).replace(/"/g,'""')}"`).join(",")); return [header, ...lines].join("\r\n"); }
+function getTeamLabel(i){ const base = teamNames[i] || funnyVoleiNames[i] || `Time ${i+1}`; return `${i+1} – ${escapeHtml(base)}`; }
+
+/* ---------- render players ---------- */
+function renderPlayers(){
+  const c = document.getElementById("playerList");
+  c.innerHTML = "";
+  const grid = document.createElement("div"); grid.className = "player-grid";
+  players.forEach((p,i)=>{
+    const d = document.createElement("div"); d.className = "player-item";
+    d.innerHTML = `
+      <label for="p${i}">
+        <input type="checkbox" id="p${i}" checked> ${escapeHtml(p.name)} (${p.strength}⭐)
+      </label>
+      <button class="delete-btn" aria-label="Excluir jogador ${escapeHtml(p.name)}">🗑️</button>
+    `;
+    d.querySelector(".delete-btn").onclick = ()=>{
+      if(!confirm(`Remover jogador "${p.name}"?`)) return;
+      players.splice(i,1);
+      renderPlayers();
+      saveStateV26();
+    };
+    grid.appendChild(d);
+  });
+  c.appendChild(grid);
+}
+
+/* ---------- add / clear players ---------- */
+document.getElementById("btnAddPlayer").onclick = ()=>{
+  const name = document.getElementById("newPlayerName").value.trim();
+  const str = parseInt(document.getElementById("newPlayerStrength").value,10);
+  if(!name || isNaN(str) || str < 1 || str > 5){ alert("⚠️ Informe nome e força (1–5)."); return; }
+  players.push({name, strength: str});
+  document.getElementById("newPlayerName").value = "";
+  document.getElementById("newPlayerStrength").value = "";
+  renderPlayers(); saveStateV26();
+};
+document.getElementById("btnClearPlayers").onclick = ()=>{
+  if(confirm("Restaurar jogadores padrão?")){
+    players = [...defaultPlayers];
+    currentTeams = []; reserves = []; teamNames = []; teamStrengths = []; roundsFirstLeg = []; roundsSecondLeg = []; stats = [];
+    renderPlayers(); renderTeams(); renderRounds();
+    document.getElementById("statsContainer").innerHTML = "";
+    document.getElementById("tieBreaker").innerHTML = "";
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    saveStateV26();
+  }
+};
+
+/* ---------- balancear times (regras originais) ---------- */
+function sortearTimesBalanceados(){
+  const selected = players.filter((_,i)=>document.getElementById("p"+i)?.checked);
+  if(selected.length < 4){ alert("⚠️ É necessário pelo menos 4 jogadores."); return; }
+
+  // Strategy:
+  // 1. Sort by strength desc.
+  // 2. Distribute in snake/round-robin to teams, then perform intelligent swaps to enforce constraints.
+  shuffle(selected);
+  selected.sort((a,b)=>b.strength - a.strength);
+
+  const TEAM_SIZE = 4;
+  const numTeams = Math.floor(selected.length / TEAM_SIZE);
+  if(numTeams < 1) return alert("Dados insuficientes para formar times.");
+
+  // initialize empty teams
+  const teams = Array.from({length: numTeams}, ()=>[]);
+
+  // distribute strongest to teams in snake order to spread strengths
+  let forward = true;
+  let idx = 0;
+  for(const p of selected){
+    teams[idx].push(p);
+    if(forward){ idx++; if(idx === numTeams){ forward = false; idx = numTeams - 1; } }
+    else { idx--; if(idx < 0){ forward = true; idx = 0; } }
+  }
+
+  // ensure team constraints: at most one 5-star and one 1-star
+  function countStrengths(team){
+    return team.reduce((acc,pl)=>{ if(pl.strength===5) acc.fives++; if(pl.strength===1) acc.ones++; return acc; }, {fives:0, ones:0});
+  }
+
+  // try swaps to satisfy per-team constraints and global difference <=2
+  function teamTotal(team){ return team.reduce((s,p)=>s+(p.strength||0),0); }
+
+  // build reserves (any leftover players beyond teams)
+  const usedCount = numTeams * TEAM_SIZE;
+  const allSelected = selected.slice(0, usedCount);
+  const leftover = selected.slice(usedCount);
+  reserves = leftover;
+
+  // If some teams are not full (shouldn't happen), fill from leftover
+  for(let t=0; t<numTeams; t++){
+    while(teams[t].length < TEAM_SIZE && reserves.length){
+      teams[t].push(reserves.shift());
+    }
+  }
+
+  // iterative improvement: try swap pairs between teams to reduce max-min diff and satisfy 1/5-star rules
+  let improved = true;
+  let iter = 0;
+  while(improved && iter < 2000){
+    iter++;
+    improved = false;
+    const totals = teams.map(teamTotal);
+    const maxTot = Math.max(...totals), minTot = Math.min(...totals);
+    const diff = maxTot - minTot;
+    // enforce per-team star constraints first
+    for(let a=0;a<numTeams;a++){
+      for(let b=a+1;b<numTeams;b++){
+        // try all pairs of players to swap to improve diff and star constraints
+        for(let i=0;i<teams[a].length;i++){
+          for(let j=0;j<teams[b].length;j++){
+            const pa = teams[a][i], pb = teams[b][j];
+            // after swap, compute new totals
+            const newA = teamTotal(teams[a]) - pa.strength + pb.strength;
+            const newB = teamTotal(teams[b]) - pb.strength + pa.strength;
+            const newTotals = totals.slice(); newTotals[a] = newA; newTotals[b] = newB;
+            const newMax = Math.max(...newTotals), newMin = Math.min(...newTotals);
+            // check star constraints for teams after hypothetical swap
+            const countA = countStrengths(teams[a]);
+            const countB = countStrengths(teams[b]);
+            // simulate
+            const ca = {fives: countA.fives + (pb.strength===5) - (pa.strength===5), ones: countA.ones + (pb.strength===1) - (pa.strength===1)};
+            const cb = {fives: countB.fives + (pa.strength===5) - (pb.strength===5), ones: countB.ones + (pa.strength===1) - (pb.strength===1)};
+            if(ca.fives > 1 || ca.ones > 1 || cb.fives > 1 || cb.ones > 1) continue;
+            // only accept swap if it reduces overall max-min diff
+            if((newMax - newMin) < diff){
+              // perform swap
+              teams[a][i] = pb; teams[b][j] = pa;
+              improved = true;
+              break;
+            }
+          }
+          if(improved) break;
+        }
+        if(improved) break;
+      }
+      if(improved) break;
+    }
+  }
+
+  // final check: if still difference >2 attempt finer swaps prioritized by closeness of strengths
+  const totalsFinal = teams.map(teamTotal);
+  const maxFinal = Math.max(...totalsFinal), minFinal = Math.min(...totalsFinal);
+  if(maxFinal - minFinal > 2){
+    // attempt targeted swaps among adjacent totals
+    for(let a=0;a<numTeams;a++){
+      for(let b=0;b<numTeams;b++){
+        if(a===b) continue;
+        for(let i=0;i<teams[a].length;i++){
+          for(let j=0;j<teams[b].length;j++){
+            const pa = teams[a][i], pb = teams[b][j];
+            const newA = totalsFinal[a] - pa.strength + pb.strength;
+            const newB = totalsFinal[b] - pb.strength + pa.strength;
+            const newMax = Math.max(...totalsFinal.map((v,k)=>k===a?newA:(k===b?newB:v)));
+            const newMin = Math.min(...totalsFinal.map((v,k)=>k===a?newA:(k===b?newB:v)));
+            if(newMax - newMin < (maxFinal - minFinal)){
+              // swap
+              teams[a][i] = pb; teams[b][j] = pa;
+              totalsFinal[a] = newA; totalsFinal[b] = newB;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  currentTeams = teams;
+  teamNames = currentTeams.map((_,i)=>funnyVoleiNames[i] || `Time ${i+1}`);
+  teamStrengths = currentTeams.map(t=>t.reduce((a,b)=>a+(b.strength||0),0));
+  renderTeams();
+  saveStateV26();
+}
+
+/* ---------- render teams ---------- */
+function renderTeams(){
+  const teamsC = document.getElementById("teamsContainer");
+  const resC = document.getElementById("reserveContainer");
+  teamsC.innerHTML = ""; resC.innerHTML = "";
+  if(!currentTeams || currentTeams.length === 0){ teamsC.innerHTML = "<div class='small'>Nenhum time sorteado.</div>"; return; }
+  currentTeams.forEach((t,i)=>{
+    const strength = t.reduce((s,p)=>s+(p.strength||0),0);
+    const d = document.createElement("div"); d.className = "teamCard";
+    d.innerHTML = `<b>${getTeamLabel(i)}</b><br><small class="small">Força: ${strength}</small><br><div style="margin-top:6px">${t.map(p=>escapeHtml(p.name)+" ("+p.strength+"⭐)").join(", ")}</div>`;
+    teamsC.appendChild(d);
+  });
+  if(reserves && reserves.length){
+    const d = document.createElement("div"); d.className = "reserveCard";
+    d.innerHTML = `<b>Reservas (${reserves.length})</b><div style="margin-top:6px">${reserves.map(p=>escapeHtml(p.name)+" ("+p.strength+"⭐)").join(", ")}</div>`;
+    resC.appendChild(d);
+  }
+}
+
+/* ---------- round-robin (Berger) ---------- */
+function generateRoundRobin(numTeams){
+  const teams = Array.from({length:numTeams}, (_,i)=>i);
+  if(teams.length % 2 === 1) teams.push(null);
+  const n = teams.length;
+  const arr = teams.slice();
+  const rounds = [];
+  for(let r=0;r<n-1;r++){
+    const round = [];
+    for(let i=0;i<n/2;i++){
+      const a = arr[i], b = arr[n-1-i];
+      if(a !== null && b !== null) round.push({a,b,winner:null});
+    }
+    rounds.push(round);
+    arr.splice(1,0,arr.pop());
+  }
+  return rounds;
+}
+
+/* ---------- consecutive helpers & heuristic ---------- */
+function maxConsecutiveForTeam(rounds, teamIdx){
+  let maxSeq = 0, cur = 0;
+  for(const r of rounds){
+    const plays = r.some(m => m.a === teamIdx || m.b === teamIdx);
+    if(plays) cur++; else cur = 0;
+    if(cur > maxSeq) maxSeq = cur;
+  }
+  return maxSeq;
+}
+function overallMaxConsecutive(rounds){
+  let worst = 0;
+  for(let i=0;i<currentTeams.length;i++){
+    const m = maxConsecutiveForTeam(rounds,i);
+    if(m > worst) worst = m;
+  }
+  return worst;
+}
+function fixConsecutiveLimit(rounds, limit = 2, attempts = 2000){
+  if(!rounds || rounds.length <= 1) return rounds;
+  let best = rounds.slice().map(r=>r.slice());
+  let bestScore = overallMaxConsecutive(best);
+  if(bestScore <= limit) return best;
+
+  for(let k=0;k<attempts;k++){
+    const candidate = best.slice().map(r=>r.slice());
+    const i = Math.floor(Math.random()*candidate.length);
+    let j = Math.floor(Math.random()*candidate.length);
+    if(i === j) j = (i+1) % candidate.length;
+    const tmp = candidate[i]; candidate[i] = candidate[j]; candidate[j] = tmp;
+    const score = overallMaxConsecutive(candidate);
+    if(score < bestScore){
+      best = candidate; bestScore = score;
+      if(bestScore <= limit) break;
+    }
+  }
+
+  if(bestScore > limit){
+    for(let t=0;t<200;t++){
+      const cand = rounds.slice().map(r=>r.slice());
+      shuffle(cand);
+      const s = overallMaxConsecutive(cand);
+      if(s < bestScore){ best = cand; bestScore = s; if(bestScore <= limit) break; }
+    }
+  }
+
+  return best;
+}
+
+/* ---------- render rounds ---------- */
+function renderRounds(){
+  const fC = document.getElementById("firstLegContainer");
+  const sC = document.getElementById("secondLegContainer");
+  fC.innerHTML = ""; sC.innerHTML = "";
+
+  function renderSection(rounds, container){
+    if(!rounds || rounds.length === 0){ container.innerHTML = "<div class='small' style='padding:8px'>Nenhuma rodada</div>"; return; }
+    rounds.forEach((round, rIdx)=>{
+      const div = document.createElement("div"); div.className = "match-round";
+      div.innerHTML = `<h4>Rodada ${rIdx+1}</h4>`;
+      round.forEach((m)=>{
+        const match = document.createElement("div"); match.className = "match-card";
+        const aName = getTeamLabel(m.a), bName = getTeamLabel(m.b);
+        match.innerHTML = `<span data-team="${m.a}" tabindex="0">${aName}</span> <span>🆚</span> <span data-team="${m.b}" tabindex="0">${bName}</span>`;
+        Array.from(match.querySelectorAll("span[data-team]")).forEach(sp=>{
+          sp.onclick = (ev)=>{
+            ev.stopPropagation();
+            const tIdx = parseInt(sp.dataset.team);
+            m.winner = (m.winner === tIdx) ? null : tIdx;
+            renderRounds();
+            saveStateV26();
+          };
+          sp.onkeydown = (ev)=>{ if(ev.key === "Enter" || ev.key === " ") sp.click(); };
+        });
+        if(m.winner !== null){
+          match.querySelectorAll("span[data-team]").forEach(sp=>{
+            if(parseInt(sp.dataset.team) === m.winner) sp.classList.add("winner");
+            else sp.classList.remove("winner");
+          });
+        } else {
+          match.querySelectorAll("span[data-team]").forEach(sp=> sp.classList.remove("winner"));
+        }
+        div.appendChild(match);
+      });
+      container.appendChild(div);
+    });
+  }
+
+  renderSection(roundsFirstLeg, fC);
+  renderSection(roundsSecondLeg, sC);
+}
+
+/* ---------- generate matches button ---------- */
+document.getElementById("btnGenerateMatches").onclick = ()=>{
+  if(currentTeams.length < 2){ alert("⚠️ Sorteie os times primeiro."); return; }
+  const n = currentTeams.length;
+  let ida = generateRoundRobin(n);
+  ida = fixConsecutiveLimit(ida, 2, 3000);
+
+  let volta = [];
+  if(document.getElementById("inputDoubleRound").checked){
+    volta = ida.map(round => round.map(m => ({a: m.b, b: m.a, winner: null})));
+    volta = fixConsecutiveLimit(volta, 2, 3000);
+  }
+
+  roundsFirstLeg = ida.map(r=>r.map(m=>({a:m.a,b:m.b,winner:null,id:`${m.a}-${m.b}-${Math.random().toString(36).slice(2,7)}`})));
+  roundsSecondLeg = volta.map(r=>r.map(m=>({a:m.a,b:m.b,winner:null,id:`${m.a}-${m.b}-${Math.random().toString(36).slice(2,7)}`})));
+
+  renderRounds();
+  saveStateV26();
+};
+
+/* ---------- clear matches ---------- */
+document.getElementById("btnClearMatches").onclick = ()=>{
+  if(confirm("Limpar todas as partidas e vencedores?")){
+    roundsFirstLeg = []; roundsSecondLeg = []; renderRounds(); saveStateV26();
+  }
+};
+
+/* ---------- compute stats ---------- */
+function computeStatsFromRounds(){
+  const n = currentTeams.length;
+  const s = Array.from({length:n}, ()=>({wins:0,losses:0,points:0}));
+  const allMatches = [...roundsFirstLeg.flat(), ...roundsSecondLeg.flat()];
+  allMatches.forEach(m=>{
+    if(m && typeof m.winner !== 'undefined' && m.winner !== null){
+      s[m.winner].wins++;
+      s[m.winner].points += 3;
+      const loser = (m.winner === m.a) ? m.b : m.a;
+      if(typeof loser === "number") s[loser].losses++;
+    }
+  });
+  return s;
+}
+
+/* ---------- draw ranking (responsive) ---------- */
+function drawRanking(pointsArray){
+  const rect = canvas.getBoundingClientRect();
+  const DPR = window.devicePixelRatio || 1;
+  const w = Math.max(600, Math.floor(rect.width * DPR));
+  const h = Math.floor((420 * rect.width / 980) * DPR);
+  canvas.width = w; canvas.height = h;
+  canvas.style.height = (h / DPR) + "px";
+
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  const list = teamNames.length ? teamNames.map((t,i)=>({name:getTeamLabel(i), score: pointsArray[i]||0})) : currentTeams.map((_,i)=>({name:getTeamLabel(i), score: pointsArray[i]||0}));
+  const sorted = list.slice().sort((a,b)=>b.score - a.score);
+  const max = Math.max(...sorted.map(s=>s.score),1);
+
+  ctx.font = Math.max(12, 14 * DPR) + "px Poppins, sans-serif";
+  const baseX = 20 * DPR;
+  const barX = 200 * DPR;
+  const barMax = Math.max(120 * DPR, canvas.width - barX - 140 * DPR);
+
+  sorted.forEach((t,i)=>{
+    const y = (40 + i*35) * DPR;
+    const bar = Math.round((t.score / max) * barMax);
+    const grad = ctx.createLinearGradient(barX,y,barX+bar,y); grad.addColorStop(0,"#00aaff"); grad.addColorStop(1,"#0066cc");
+    ctx.fillStyle = grad; ctx.fillRect(barX,y,bar,22*DPR);
+    ctx.fillStyle = "#002b55";
+    ctx.fillText(`${t.name}`, baseX, y + 16*DPR);
+    ctx.fillText(`${t.score} pts`, barX + bar + 10*DPR, y + 16*DPR);
+  });
+}
+
+/* ---------- render stats ---------- */
+function renderStats(statsArr){
+  const total = statsArr.map((s,i)=>({...s,name:getTeamLabel(i),points:s.points||0}));
+  total.sort((a,b)=>b.points - a.points);
+  const $s = document.getElementById("statsContainer");
+  $s.innerHTML = `<h3 class="small">📊 Estatísticas</h3>
+    <table class="stats-table">
+      <tr><th>Time</th><th>Vitórias</th><th>Derrotas</th><th>Pontos</th><th>Aproveitamento</th></tr>
+      ${total.map(s=>`<tr>
+        <td>${escapeHtml(s.name)}</td>
+        <td>${s.wins}</td>
+        <td>${s.losses}</td>
+        <td>${s.points}</td>
+        <td>${(s.wins + s.losses) ? ((s.wins/(s.wins+s.losses))*100).toFixed(1)+"%" : "0.0%"}</td>
+      </tr>`).join("")}
+    </table>`;
+}
+
+/* ---------- tie-breaker (melhorado v26.1) ---------- */
+function checkTieBreaker(){
+  const $tb = document.getElementById("tieBreaker"); $tb.innerHTML = "";
+  if(!stats || !stats.length) return;
+  const points = stats.map(s=>s.points);
+  const maxPoints = Math.max(...points);
+  const tiedIdx = points.map((p,i)=> p===maxPoints ? i : -1).filter(i=>i>=0);
+  if(tiedIdx.length <= 1){
+    $tb.innerHTML = `<div class="small" style="text-align:center;color:#006600;padding:8px">✅ Sem empates — Ranking final.</div>`;
+    return;
+  }
+  /* v26.1: suporta empates com 3+ times - mini-torneio de desempate interativo */
+  $tb.innerHTML = `<h3 class="small">⚡ Desempate entre ${tiedIdx.length} times ⚡</h3>
+    <div class="small" style="margin-bottom:8px;text-align:center;">Clique nos vencedores em sequência até restar um campeão.</div>`;
+  // build buttons for tied teams
+  tiedIdx.forEach(idx=>{
+    const btn = document.createElement("button");
+    btn.style.margin = "4px";
+    btn.textContent = getTeamLabel(idx);
+    btn.onclick = ()=>{
+      stats[idx].points += 1;
+      alert(`🏆 ${getTeamLabel(idx)} venceu uma rodada do desempate (+1 ponto)!`);
+      drawRanking(stats.map(s=>s.points));
+      renderStats(stats);
+      // Re-evaluate ties
+      const maxNow = Math.max(...stats.map(s=>s.points));
+      const stillTied = stats.map((s,i)=> s.points === maxNow ? i : -1).filter(i=>i>=0);
+      if(stillTied.length <= 1){
+        $tb.innerHTML = `<h3 class="small">🏆 Resultado Final</h3><div class="small" style="text-align:center;color:#006600">Vencedor: <b>${getTeamLabel(stillTied[0]||idx)}</b></div>`;
+      } else {
+        // rebuild buttons for remaining tied teams
+        $tb.innerHTML = `<h3 class="small">⚡ Desempate (continua entre ${stillTied.length}) ⚡</h3><div class="small" style="margin-bottom:8px;text-align:center;">Clique nos vencedores em sequência até restar um campeão.</div>`;
+        stillTied.forEach(i=>{
+          const b = document.createElement("button");
+          b.style.margin = "4px";
+          b.textContent = getTeamLabel(i);
+          b.onclick = ()=>{ stats[i].points += 1; drawRanking(stats.map(s=>s.points)); renderStats(stats); saveStateV26(); checkTieBreaker(); };
+          $tb.appendChild(b);
+        });
+      }
+      saveStateV26();
+    };
+    $tb.appendChild(btn);
+  });
+}
+
+/* ---------- export PNG / CSV ---------- */
+document.getElementById("btnSaveImage").onclick = ()=>{
+  try{
+    const st = computeStatsFromRounds();
+    drawRanking(st.map(s=>s.points));
+    const link = document.createElement("a");
+    link.download = "ranking_volei_capenga_v26.1.png";
+    link.href = document.getElementById("rankingCanvas").toDataURL("image/png");
+    link.click();
+  }catch(e){ alert("Erro ao salvar PNG: "+(e.message||e)); }
+};
+document.getElementById("btnSaveStats").onclick = ()=>{
+  try{
+    const computed = computeStatsFromRounds();
+    const rows = computed.map((st,i)=>{
+      const name = getTeamLabel(i);
+      const wins = st.wins; const losses = st.losses; const pointsVal = st.points;
+      const perc = (wins + losses) ? ((wins/(wins+losses))*100).toFixed(1) + "%" : "0.0%";
+      return { Time: name, Vitorias: wins, Derrotas: losses, Pontos: pointsVal, Aproveitamento: perc };
+    });
+    const csv = toCSV(rows);
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a"); a.href = url; a.download = "estatisticas_volei_capenga_v26.1.csv";
+    document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  }catch(e){ alert("Erro ao salvar CSV: "+(e.message||e)); }
+};
+
+/* ---------- clear matches and players handlers (already bound above) ---------- */
+document.getElementById("btnClearMatches").onclick = ()=>{
+  if(confirm("Limpar todas as partidas e vencedores?")){
+    roundsFirstLeg = []; roundsSecondLeg = []; renderRounds(); saveStateV26();
+  }
+};
+
+/* ---------- reset teams (keep players) ---------- */
+function resetTeamsV26(){
+  if(confirm("Deseja limpar o sorteio de times, rodadas e estatísticas? (Jogadores serão mantidos)")){
+    currentTeams = []; reserves = []; teamNames = []; teamStrengths = []; roundsFirstLeg = []; roundsSecondLeg = []; stats = [];
+    renderTeams(); renderRounds();
+    document.getElementById("statsContainer").innerHTML = "";
+    document.getElementById("tieBreaker").innerHTML = "";
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    saveStateV26();
+    alert("🔄 Reset concluído.");
+  }
+}
+document.getElementById("btnResetTeams").onclick = resetTeamsV26;
+
+/* ---------- persistence ---------- */
+const STORAGE_KEY_V26 = "vcapenga_state_v26_1.1";
+function saveStateV26(){
+  try{
+    const serial = { version: 26, players, currentTeams, reserves, teamNames, teamStrengths, roundsFirstLeg, roundsSecondLeg, stats };
+    localStorage.setItem(STORAGE_KEY_V26, JSON.stringify(serial));
+  }catch(e){ console.warn("Erro ao salvar state v26.1:", e); }
+}
+function loadStateV26(){
+  try{
+    const s = localStorage.getItem(STORAGE_KEY_V26);
+    if(!s) return false;
+    const d = JSON.parse(s);
+    if(Array.isArray(d.players)) players = d.players;
+    if(Array.isArray(d.currentTeams)) currentTeams = d.currentTeams;
+    if(Array.isArray(d.reserves)) reserves = d.reserves;
+    if(Array.isArray(d.teamNames)) teamNames = d.teamNames;
+    if(Array.isArray(d.teamStrengths)) teamStrengths = d.teamStrengths;
+    if(Array.isArray(d.roundsFirstLeg)) roundsFirstLeg = d.roundsFirstLeg;
+    if(Array.isArray(d.roundsSecondLeg)) roundsSecondLeg = d.roundsSecondLeg;
+    if(Array.isArray(d.stats)) stats = d.stats;
+    return true;
+  }catch(e){ console.warn("Erro ao carregar state v26.1:", e); return false; }
+}
+
+/* ---------- calculate & show ranking ---------- */
+document.getElementById("btnCalculate").onclick = ()=>{
+  if(!currentTeams || currentTeams.length < 1){ alert("⚠️ Sorteie os times primeiro."); return; }
+  stats = computeStatsFromRounds();
+  drawRanking(stats.map(s=>s.points));
+  renderStats(stats);
+  checkTieBreaker();
+  saveStateV26();
+};
+
+/* ---------- initialize ---------- */
+function initV26(){
+  loadStateV26();
+  if(!teamNames || teamNames.length !== currentTeams.length){
+    teamNames = currentTeams.map((_,i)=>funnyVoleiNames[i] || `Time ${i+1}`);
+  }
+  renderPlayers();
+  renderTeams();
+  renderRounds();
+  if(stats && stats.length){
+    drawRanking(stats.map(s=>s.points));
+    renderStats(stats);
+  }
+}
+window.addEventListener("beforeunload", saveStateV26);
+window.onload = initV26;
+
+/* ---------- bind sort teams button (balanced) ---------- */
+document.getElementById("btnSortTeams").onclick = sortearTimesBalanceados;
+</script>
+</body>
+</html>
